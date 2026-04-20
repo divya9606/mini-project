@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Golden Sparkle Game Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'honey-gold': '#FFC107',      // Bright primary honey (New)
+                        'dark-honey': '#FFD54F',      // Darker gold for shadows/depth (New)
+                        'sparkle-light': '#FFFDE7',   // Near-white for highlights (New)
+                        'background-deep': '#FFF9C4', // Dark, rich background (New)
+                        'text-dark': '#4A3B0F',       // Dark text color (New)
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Styling (Updated) */
+        body {
+            background-color: #FFFDE7; /* sparkle-light */
+            color: #4A3B0F; /* text-dark */
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* REMOVED overflow: hidden; to ensure content is fully scrollable if needed */
+            padding: 20px;
+        }
+
+        /* Intro Animation (CORRECTED) */
+        #intro-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #FFF9C4 0%, #FFE082 100%);
+            display: flex; justify-content: center; align-items: center; flex-direction: column;
+            z-index: 50;
+            animation: fadeOut 3s ease-in-out 3s forwards;
+        }
+        #intro-title {
+            font-size: 3rem; font-weight: 900; color: #FFB300;
+            text-shadow: 0 0 15px #FFF9C4, 0 0 25px #FFD54F;
+            animation: glowText 3s ease-in-out infinite alternate;
+        }
+        @keyframes glowText {
+            from { text-shadow: 0 0 5px #FFF9C4, 0 0 15px #FFD54F; }
+            to { text-shadow: 0 0 20px #FFEB3B, 0 0 40px #FFB300; }
+        }
+        @keyframes fadeOut { 
+            0% { opacity: 1; visibility: visible; }
+            99% { opacity: 0; visibility: visible; }
+            100% { opacity: 0; visibility: hidden; } /* Ensure it hides completely */
+        }
+
+        /* Game Hub Container (Updated) */
+        #game-hub {
+            border: 8px ridge #FFD54F;
+            box-shadow: 0 0 40px rgba(255, 215, 64, 0.6);
+            background-color: #FFF9C4;
+            border-radius: 25px;
+            padding: 20px;
+            width: 90%;
+            max-width: 900px;
+            /* REMOVED overflow: hidden; to ensure content is fully visible */
+            margin-top: 0; /* Removed margin-top, centering handled by body flex */
+            z-index: 10; /* Ensure it is above any remnants */
+        }
+        .text-sparkle {
+            color: #FFB300;
+            text-shadow: 0 0 5px #FFF9C4, 0 0 10px #FFD54F;
+        }
+
+        /* Navigation & Button Styling (Updated) */
+        .nav-button, #roll-button, #sl-roll-button {
+            background: linear-gradient(145deg, #FFD54F, #FFCA28);
+            color: #4A3B0F;
+            border: 2px solid #FFF8E1;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .nav-button:hover, #roll-button:hover, #sl-roll-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(255, 215, 64, 0.5), inset 0 0 12px #FFFDE7;
+        }
+        .nav-button.active {
+            transform: translateY(-5px);
+            border-bottom: 5px solid #FFFDE7;
+            background: #FFEB3B;
+            box-shadow: 0 10px 25px rgba(255, 235, 59, 0.7);
+        }
+
+        /* --- 1. DICE ROLLER STYLING (The Die - Updated) --- */
+        #dice-container { perspective: 800px; }
+        #dice {
+            width: 100px; height: 100px;
+            /* Golden gradient for the dice face */
+            background: radial-gradient(circle at 15px 15px, #FFF8E1, #FFD54F);
+            border: 4px solid #FFF9C4;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.2), inset 0 0 15px #FFFDE7;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease-out;
+            position: relative;
+        }
+        .pip { background-color: #4A3B0F; position:absolute; border-radius:50%; width:15px; height:15px; }
+
+        .rolling {
+            animation: diceRoll 0.5s infinite alternate;
+        }
+        @keyframes diceRoll {
+            from { transform: rotateX(0deg) rotateY(0deg); }
+            to { transform: rotateX(720deg) rotateY(360deg); }
+        }
+
+        /* --- 2. SNAKES & LADDERS STYLING (The Board - Unchanged Theme) --- */
+        #game-board {
+            width: 450px; height: 450px;
+            box-shadow: 0 0 20px #FFC107 inset; /* honey-gold */
+            background-color: #FFD54F; /* dark-honey */
+        }
+        .cell {
+            /* Alternating Gold/Cream pattern */
+            background-image: repeating-linear-gradient(135deg, #FFF0B3, #FFF0B3 10px, #FFD966 10px, #FFD966 20px);
+            border: 1px solid #FFD54F; /* dark-honey */
+            font-size: 10px;
+            font-weight: 900;
+            color: #4A3B0F; /* text-dark */
+            position: relative;
+        }
+
+        .player-piece {
+            position: absolute;
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            border: 3px solid #FFFDE7; /* sparkle-light */
+            font-weight: bold;
+            line-height: 24px;
+            transition: transform 0.8s ease-in-out;
+            z-index: 10;
+        }
+        .player-1 { background-color: #EF4444; color: #fff; } /* Red */
+        .player-2 { background-color: #3B82F6; color: #fff; } /* Blue */
+
+        /* SVG Art for Snakes and Ladders */
+        .ladder-line {
+            stroke: #2E8B57; /* Dark sea green */
+            stroke-dasharray: 10 5; /* Wood grain look */
+            opacity: 0.8;
+            transition: stroke 0.3s;
+        }
+        .snake-path {
+            stroke: #8B4513; /* Saddle brown */
+            filter: drop-shadow(0 0 2px #E53935); /* Subtle red glow */
+            opacity: 0.7;
+            transition: stroke 0.3s;
+        }
+        #sl-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 5;
+            overflow: visible; /* Allows shadows to extend */
+        }
+
+        /* --- 3. ROCK JUMP STYLING (The Man - Unchanged Theme) --- */
+        #game-area {
+            height: 500px;
+            background: linear-gradient(to top, #6B5B1E, #FFF9C4); /* Earth/Sky gradient with new background color */
+            border: 5px solid #FFD54F; /* dark-honey */
+            box-shadow: inset 0 0 30px #FFC107; /* honey-gold */
+        }
+        #rj-player {
+            width: 40px; height: 40px;
+            background: none;
+            font-size: 32px; /* Emoji size for the running man */
+            line-height: 40px;
+            text-align: center;
+        }
+        .platform {
+            width: 80px; height: 15px;
+            background: linear-gradient(to right, #4A3B0F, #6B5B1E);
+            border-top: 4px solid #FFFDE7; /* sparkle-light */
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.5);
+            position: absolute;
+        }
+    </style>
+</head>
+
+<body onkeydown="handleRockJump(event)" onkeyup="handleRockJump(event)">
+
+    <div id="intro-screen">
+        <div id="intro-title">The Golden Sparkle Game Hub</div>
+        <p class="text-xl mt-4 font-semibold text-text-dark">Loading Golden Fun...</p>
+    </div>
+
+    <div id="game-hub" class="w-full max-w-4xl p-6">
+        <h1 class="text-4xl font-black mb-6 text-sparkle">The Golden Sparkle Game Hub ✨</h1>
+
+        <nav id="game-nav" class="mb-8 flex justify-center space-x-4">
+            <button onclick="showScreen('dice-roller', this)" class="nav-button active py-3 px-6 text-lg rounded-xl">🎲 Dice Roller</button>
+            <button onclick="showScreen('snake-ladder', this)" class="nav-button py-3 px-6 text-lg rounded-xl">🐍 Snakes & Ladders</button>
+            <button onclick="showScreen('rock-jump', this)" class="nav-button py-3 px-6 text-lg rounded-xl">🏃‍♂ Rock Jumper</button>
+        </nav>
+
+        <div id="dice-roller" class="game-screen p-6 rounded-xl bg-background-deep shadow-xl">
+            <h2 class="text-3xl font-bold mb-6 text-sparkle">The Golden Die</h2>
+            <div id="dice-container" class="flex justify-center items-center h-40">
+                <div id="dice" class="rounded-xl"></div>
+            </div>
+            <button id="roll-button" class="py-4 px-10 text-xl font-extrabold rounded-full mt-4">ROLL THE GOLDEN DICE!</button>
+            <p id="roll-output" class="text-xl font-bold mt-6">Roll Result: *Click the button to roll!*</p>
+        </div>
+
+        <div id="snake-ladder" class="game-screen hidden p-6 rounded-xl bg-background-deep shadow-xl">
+            <h2 class="text-3xl font-bold mb-6 text-sparkle">The Golden Board Game</h2>
+            <div id="board-container" class="flex justify-center items-center relative">
+                <div id="game-board" class="grid grid-cols-10 grid-rows-10 relative rounded-lg">
+                    </div>
+            </div>
+            <div id="game-controls" class="mt-8">
+                <p id="player-turn" class="text-2xl font-bold mb-4">Player 1 (P1) Turn</p>
+                <button id="sl-roll-button" class="py-3 px-8 text-lg font-extrabold rounded-full">Roll Dice</button>
+            </div>
+        </div>
+
+        <div id="rock-jump" class="game-screen hidden p-6 rounded-xl bg-background-deep shadow-xl">
+            <h2 class="text-3xl font-bold mb-4 text-sparkle">The Golden Rock Jumper</h2>
+            <div id="game-area" class="w-full max-w-lg mx-auto relative rounded-xl overflow-hidden" onclick="handleRockJump({code:'Space', type:'click'})">
+                <div id="rj-player" class="absolute">🏃‍♂</div> </div>
+            <p id="score-display" class="text-2xl font-bold mt-4">Score: 0</p>
+            <p class="text-sm font-light mt-2 text-text-dark">Use *ARROW KEYS* to move, and *SPACEBAR* or *click* to jump!</p>
+        </div>
+    </div>
+
+    <script>
+        // --- Global Game State & Utilities ---
+        let gameActive = { 'dice-roller': true, 'snake-ladder': false, 'rock-jump': false };
+
+        function showScreen(screenId, clickedButton) {
+            document.querySelectorAll('.game-screen').forEach(screen => screen.classList.add('hidden'));
+            document.querySelectorAll('.nav-button').forEach(button => button.classList.remove('active'));
+
+            document.getElementById(screenId).classList.remove('hidden');
+            clickedButton.classList.add('active');
+
+            Object.keys(gameActive).forEach(key => gameActive[key] = (key === screenId));
+
+            if (screenId === 'snake-ladder') initializeSnakesAndLadders();
+            if (screenId === 'rock-jump') {
+                if (!window.rockJumpInitialized) initializeRockJump();
+                window.requestAnimationFrame(rockJumpLoop);
+            } else {
+                // Ensure Rock Jump loop stops when switching screens
+                rjState.vx = 0;
+            }
+        }
+
+        // --- 1. DICE ROLLER: LOGIC ---
+        const diceElement = document.getElementById('dice');
+        const outputElement = document.getElementById('roll-output');
+        document.getElementById('roll-button').addEventListener('click', rollDice);
+
+        function drawPips(result) {
+            diceElement.innerHTML = '';
+            // Define pip positions for each result
+            const pips = {
+                1: ['center'], 2: ['tl', 'br'], 3: ['tl', 'center', 'br'],
+                4: ['tl', 'tr', 'bl', 'br'], 5: ['tl', 'tr', 'bl', 'br', 'center'],
+                6: ['tl', 'tr', 'bl', 'br', 'ml', 'mr']
+            };
+
+            (pips[result] || []).forEach(p => {
+                const pip = document.createElement('div');
+                pip.classList.add('pip', 'absolute', 'rounded-full');
+                pip.style.width = '15px';
+                pip.style.height = '15px';
+
+                // Position pips using CSS
+                if (p === 'center') pip.style.cssText += 'top: 50%; left: 50%; transform: translate(-50%, -50%);';
+                if (p === 'tl') pip.style.cssText += 'top: 10px; left: 10px;';
+                if (p === 'tr') pip.style.cssText += 'top: 10px; right: 10px;';
+                if (p === 'bl') pip.style.cssText += 'bottom: 10px; left: 10px;';
+                if (p === 'br') pip.style.cssText += 'bottom: 10px; right: 10px;';
+                if (p === 'ml') pip.style.cssText += 'top: 50%; left: 10px; transform: translateY(-50%);';
+                if (p === 'mr') pip.style.cssText += 'top: 50%; right: 10px; transform: translateY(-50%);';
+
+                diceElement.appendChild(pip);
+            });
+        }
+
+        function rollDice() {
+            if (!gameActive['dice-roller'] && !gameActive['snake-ladder']) return;
+
+            // Disable buttons during the roll animation
+            document.getElementById('roll-button').disabled = true;
+            if (document.getElementById('sl-roll-button')) document.getElementById('sl-roll-button').disabled = true;
+
+            diceElement.classList.add('rolling');
+            outputElement.textContent = "Rolling...";
+            drawPips(0); // Clear pips during animation
+
+            setTimeout(() => {
+                const result = Math.floor(Math.random() * 6) + 1;
+                diceElement.classList.remove('rolling');
+                drawPips(result);
+                outputElement.textContent = `Roll Result: **${result}!**`;
+
+                // Re-enable buttons
+                document.getElementById('roll-button').disabled = false;
+                if (document.getElementById('sl-roll-button')) document.getElementById('sl-roll-button').disabled = false;
+
+                if (gameActive['snake-ladder']) {
+                    sl_movePlayer(result);
+                }
+            }, 1000);
+        }
+
+
+        // --- 2. SNAKES & LADDERS: LOGIC & SVG ART ---
+        const slBoard = document.getElementById('game-board');
+        const slRollBtn = document.getElementById('sl-roll-button');
+        const slPlayerTurnDisplay = document.getElementById('player-turn');
+
+        let slPlayers = [{ pos: 0, el: null, id: 1 }, { pos: 0, el: null, id: 2 }];
+        let slTurn = 0;
+
+        const BOARD_SIZE = 450;
+        const CELL_SIZE = BOARD_SIZE / 10;
+
+        const SL_MAP = {
+            ladders: { 4: 25, 13: 46, 33: 49, 42: 63, 50: 69, 62: 81, 74: 92 },
+            snakes: { 27: 5, 40: 3, 43: 18, 54: 31, 66: 45, 76: 58, 89: 53, 99: 41 }
+        };
+
+        function getCenterCoordinates(cellNumber) {
+            const index = cellNumber - 1;
+            const visualRow = Math.floor(index / 10);
+            let col;
+
+            // Determine column based on row parity for serpentine layout
+            if (visualRow % 2 === 0) {
+                col = index % 10; // Left to right
+            } else {
+                col = 9 - (index % 10); // Right to left
+            }
+
+            // Y position calculation (9 - visualRow) ensures 1 is at bottom, 100 is at top
+            const yFromTop = (9 - visualRow) * CELL_SIZE + (CELL_SIZE / 2);
+            const x = col * CELL_SIZE + (CELL_SIZE / 2);
+
+            return { x, y: yFromTop };
+        }
+
+        function positionPlayer(player) {
+            if (player.pos === 0) {
+                // Hide player off screen before start
+                player.el.style.transform = `translate(-500px, 0)`;
+                return;
+            }
+            const { x, y } = getCenterCoordinates(player.pos);
+            // Translate to center of cell (adjust for player piece size)
+            player.el.style.transform = `translate(${x - 15}px, ${y - 15}px)`;
+        }
+
+        function drawSnakesAndLadders() {
+            document.getElementById('sl-svg')?.remove();
+
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute('id', 'sl-svg');
+            svg.setAttribute('width', '100%');
+            svg.setAttribute('height', '100%');
+            svg.setAttribute('viewBox', `0 0 ${BOARD_SIZE} ${BOARD_SIZE}`);
+            svg.style.position = 'absolute';
+            svg.style.top = '0';
+            svg.style.left = '0';
+            slBoard.appendChild(svg);
+
+            // Draw Ladders
+            Object.entries(SL_MAP.ladders).forEach(([start, end]) => {
+                const startPos = getCenterCoordinates(parseInt(start));
+                const endPos = getCenterCoordinates(parseInt(end));
+
+                const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                line.setAttribute('x1', startPos.x);
+                line.setAttribute('y1', startPos.y);
+                line.setAttribute('x2', endPos.x);
+                line.setAttribute('y2', endPos.y);
+                line.setAttribute('stroke', '#388E3C');
+                line.setAttribute('stroke-width', '8');
+                line.setAttribute('stroke-linecap', 'round');
+                line.setAttribute('class', 'ladder-line');
+                svg.appendChild(line);
+            });
+
+            // Draw Snakes (using curves for better visual effect)
+            Object.entries(SL_MAP.snakes).forEach(([start, end]) => {
+                const startPos = getCenterCoordinates(parseInt(start));
+                const endPos = getCenterCoordinates(parseInt(end));
+
+                // Calculate control points for a slight curve
+                const controlX = (startPos.x + endPos.x) / 2 + (startPos.y > endPos.y ? 50 : -50);
+                const controlY = (startPos.y + endPos.y) / 2 + (startPos.x > endPos.x ? 50 : -50);
+
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute('d', `M${startPos.x},${startPos.y} Q${controlX},${controlY} ${endPos.x},${endPos.y}`);
+                path.setAttribute('stroke', '#E53935');
+                path.setAttribute('fill', 'none');
+                path.setAttribute('stroke-width', '12');
+                path.setAttribute('stroke-linecap', 'round');
+                path.setAttribute('stroke-linejoin', 'round');
+                path.setAttribute('class', 'snake-path');
+                svg.appendChild(path);
+            });
+        }
+
+        function initializeSnakesAndLadders() {
+            slBoard.innerHTML = '';
+            slBoard.style.width = `${BOARD_SIZE}px`;
+            slBoard.style.height = `${BOARD_SIZE}px`;
+            slPlayers.forEach(p => { p.pos = 0; });
+
+            // Cell generation (bottom-up, serpentine)
+            for (let row = 9; row >= 0; row--) {
+                let startNum = row * 10 + 1;
+                let endNum = startNum + 9;
+                let cellNums = [];
+
+                if ((9 - row) % 2 === 0) {
+                    for (let i = startNum; i <= endNum; i++) cellNums.push(i);
+                } else {
+                    for (let i = endNum; i >= startNum; i--) cellNums.push(i);
+                }
+
+                cellNums.forEach(num => {
+                    const cell = document.createElement('div');
+                    cell.classList.add('cell', 'flex', 'justify-center', 'items-center', 'relative');
+                    cell.textContent = num;
+                    cell.id = `sl-cell-${num}`;
+                    slBoard.appendChild(cell);
+                });
+            }
+
+            drawSnakesAndLadders();
+
+            // Create players
+            slPlayers.forEach(p => {
+                p.el = document.createElement('div');
+                p.el.classList.add('player-piece', `player-${p.id}`, 'shadow-xl');
+                p.el.textContent = `P${p.id}`;
+                slBoard.appendChild(p.el);
+                positionPlayer(p);
+            });
+
+            slPlayerTurnDisplay.textContent = 'Player 1 (P1) Turn';
+            slRollBtn.onclick = sl_handleRoll;
+            slRollBtn.disabled = false;
+        }
+
+        function sl_handleRoll() {
+            if (!gameActive['snake-ladder']) return;
+            slRollBtn.disabled = true;
+            document.getElementById('roll-button').disabled = true;
+            // Use the shared dice roll function
+            rollDice();
+        }
+
+        function sl_movePlayer(rollResult) {
+            if (!gameActive['snake-ladder']) return;
+            const player = slPlayers[slTurn];
+            let newPosition = player.pos + rollResult;
+
+            if (newPosition > 100) {
+                slPlayerTurnDisplay.textContent = `P${player.id} rolled ${rollResult} but overshot! Turn ends.`;
+                slTurn = (slTurn + 1) % 2;
+                slRollBtn.disabled = false;
+                document.getElementById('roll-button').disabled = false;
+                slPlayerTurnDisplay.textContent = `Player ${slPlayers[slTurn].id} (P${slPlayers[slTurn].id}) Turn`;
+                return;
+            }
+
+            player.pos = newPosition;
+            slPlayerTurnDisplay.textContent = `P${player.id} moves to cell ${player.pos}!`;
+            positionPlayer(player);
+
+            setTimeout(() => {
+                let finalPos = player.pos;
+
+                // Check for Snakes and Ladders
+                if (SL_MAP.ladders[finalPos]) {
+                    finalPos = SL_MAP.ladders[finalPos];
+                    slPlayerTurnDisplay.textContent = `P${player.id} climbs a Golden Ladder to ${finalPos}!`;
+                } else if (SL_MAP.snakes[finalPos]) {
+                    finalPos = SL_MAP.snakes[finalPos];
+                    slPlayerTurnDisplay.textContent = `P${player.id} hit a Shadow Snake! Slides to ${finalPos}!`;
+                }
+
+                if (finalPos !== player.pos) {
+                    player.pos = finalPos;
+                    positionPlayer(player);
+                }
+
+                // Check for Win
+                if (player.pos === 100) {
+                    // Use a custom message box instead of alert()
+                    document.getElementById('roll-output').textContent = `WINNER! Player ${player.id} wins the Golden Board Game!`;
+                    initializeSnakesAndLadders();
+                    return;
+                }
+
+                // Next turn
+                slTurn = (slTurn + 1) % 2;
+                slPlayerTurnDisplay.textContent = `Player ${slPlayers[slTurn].id} (P${slPlayers[slTurn].id}) Turn`;
+                slRollBtn.disabled = false;
+                document.getElementById('roll-button').disabled = false;
+
+            }, 800);
+        }
+
+        // --- 3. ROCK JUMP GAME: LOGIC ---
+        const rjArea = document.getElementById('game-area');
+        const rjPlayer = document.getElementById('rj-player');
+        const rjScoreDisplay = document.getElementById('score-display');
+
+        let rjState = {
+            x: 0, y: 0, vx: 0, vy: 0, gravity: 0.8, score: 0, speed: 5,
+        };
+        let rjPlatforms = [];
+        const PLATFORM_GAP = 100;
+        const PLAYER_WIDTH = 40;
+        const PLAYER_HEIGHT = 40;
+        const PLATFORM_WIDTH = 80;
+
+        function initializeRockJump() {
+            rjArea.innerHTML = '';
+            rjArea.appendChild(rjPlayer);
+            rjPlatforms = [];
+            rjState.score = 0;
+            rjScoreDisplay.textContent = 'Score: 0';
+
+            // Set initial position at the bottom center
+            rjState.x = rjArea.offsetWidth / 2 - (PLAYER_WIDTH / 2);
+            rjState.y = rjArea.offsetHeight - PLAYER_HEIGHT;
+            rjState.vy = 0;
+            rjState.vx = 0;
+
+            // Create starting platform
+            createRockPlatform(rjArea.offsetWidth / 2 - (PLATFORM_WIDTH * 2 / 2), rjArea.offsetHeight - 20, true);
+
+            // Create initial platforms above the starting one
+            for (let i = 1; i < 5; i++) {
+                const x = Math.random() * (rjArea.offsetWidth - PLATFORM_WIDTH);
+                const y = rjArea.offsetHeight - (i * PLATFORM_GAP) - 20;
+                createRockPlatform(x, y);
+            }
+
+            window.rockJumpInitialized = true;
+        }
+
+        function handleRockJump(event) {
+            if (!gameActive['rock-jump']) return;
+
+            // Vertical Jump (Spacebar or Click)
+            if (event.code === 'Space' || event.type === 'click') {
+                event.preventDefault(); // Prevent scrolling
+                // Only allow jumping when falling (vy >= 0)
+                if (rjState.vy >= 0) {
+                    rjState.vy = -16;
+                }
+            }
+
+            // Horizontal Movement (Arrow Keys)
+            if (event.type === 'keydown') {
+                if (event.key === 'ArrowLeft') rjState.vx = -rjState.speed;
+                else if (event.key === 'ArrowRight') rjState.vx = rjState.speed;
+            } else if (event.type === 'keyup') {
+                // Stop movement when key is released
+                if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') rjState.vx = 0;
+            }
+        }
+
+        function createRockPlatform(x, y, isStart = false) {
+            const platform = document.createElement('div');
+            platform.classList.add('platform', 'absolute', 'rounded-md');
+            platform.style.width = isStart ? '150px' : `${PLATFORM_WIDTH}px`;
+            platform.style.left = `${x}px`;
+            platform.style.top = `${y}px`;
+            rjArea.appendChild(platform);
+            rjPlatforms.push({
+                element: platform,
+                x: x,
+                y: y,
+                width: isStart ? 150 : PLATFORM_WIDTH,
+                height: 15
+            });
+        }
+
+        function rockJumpLoop() {
+            if (!gameActive['rock-jump']) return;
+
+            // 1. Apply Movement and Gravity
+            rjState.vy += rjState.gravity;
+            rjState.y += rjState.vy;
+            rjState.x += rjState.vx;
+
+            // 2. Boundary Check (Keep player within horizontal bounds)
+            if (rjState.x < 0) rjState.x = 0;
+            if (rjState.x > rjArea.offsetWidth - PLAYER_WIDTH) rjState.x = rjArea.offsetWidth - PLAYER_WIDTH;
+
+            // 3. Collision Detection (Landed on platform)
+            rjPlatforms.forEach(p => {
+                if (
+                    // Check for contact at the bottom of the player
+                    rjState.y + PLAYER_HEIGHT >= p.y &&
+                    rjState.y + PLAYER_HEIGHT <= p.y + p.height &&
+                    // Check for horizontal overlap
+                    rjState.x + PLAYER_WIDTH > p.x &&
+                    rjState.x < p.x + p.width &&
+                    // Only land if player is falling
+                    rjState.vy > 0
+                ) {
+                    rjState.vy = 0;
+                    rjState.y = p.y - PLAYER_HEIGHT; // Snap player to top of platform
+                }
+            });
+
+            // 4. Platform Movement (Simulated scrolling up)
+            const scrollSpeed = 2;
+            rjPlatforms.forEach(p => {
+                p.y -= scrollSpeed;
+                p.element.style.top = `${p.y}px`;
+            });
+            // Move player up along with the platforms
+            rjState.y -= scrollSpeed;
+
+            // 5. Platform Generation
+            if (rjPlatforms.length > 0) {
+                const topPlatform = rjPlatforms[rjPlatforms.length - 1];
+                // Generate a new platform when the top one scrolls far enough down
+                if (topPlatform.y < rjArea.offsetHeight - PLATFORM_GAP) {
+                    const x = Math.random() * (rjArea.offsetWidth - PLATFORM_WIDTH);
+                    const y = rjArea.offsetHeight + 10; // Start off-screen at the bottom
+                    createRockPlatform(x, y);
+                }
+            }
+
+            // 6. Cleanup off-screen platforms and update score
+            if (rjPlatforms.length > 0 && rjPlatforms[0].y < -rjPlatforms[0].height) {
+                rjArea.removeChild(rjPlatforms.shift().element);
+                rjState.score++;
+                rjScoreDisplay.textContent = `Score: ${rjState.score}`;
+            }
+
+            // 7. Update Player Position
+            rjPlayer.style.left = `${rjState.x}px`;
+            rjPlayer.style.top = `${rjState.y}px`;
+
+            // 8. Check for Game Over (Fall off screen)
+            if (rjState.y > rjArea.offsetHeight) {
+                // Use a custom message box instead of alert()
+                document.getElementById('roll-output').textContent = `Game Over! Final Score: ${rjState.score}`;
+                initializeRockJump();
+                return;
+            }
+
+            window.requestAnimationFrame(rockJumpLoop);
+        }
+
+        // Initialize the first game (Dice Roller) on load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Ensure the die is visible on load with a default face (1)
+            drawPips(1);
+            // Also initialize SL for seamless switching
+            initializeSnakesAndLadders();
+        });
+    </script>
+</body>
+</html>
