@@ -1,1 +1,1 @@
-# mini-project
+# golden sparkle game hub
